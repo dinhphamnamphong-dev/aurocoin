@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraCoin - Habit & Savings Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme */
+            --bg-grad-1: #e0c3fc;
+            --bg-grad-2: #8ec5fc;
+            --surface: rgba(255, 255, 255, 0.85);
+            --surface-hover: rgba(255, 255, 255, 1);
+            --text-main: #2d3436;
+            --text-muted: #636e72;
+            --primary: #6c5ce7;
+            --secondary: #00b894;
+            --danger: #d63031;
+            --card-bg: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            --border: rgba(0, 0, 0, 0.1);
+        }
+        [data-theme="dark"] {
+            /* Dark Theme */
+            --bg-grad-1: #0f2027;
+            --bg-grad-2: #203a43;
+            --surface: rgba(30, 39, 46, 0.85);
+            --surface-hover: rgba(30, 39, 46, 1);
+            --text-main: #f5f6fa;
+            --text-muted: #a4b0be;
+            --primary: #a29bfe;
+            --secondary: #55efc4;
+            --card-bg: linear-gradient(135deg, #2d3436, #000000);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            background: linear-gradient(45deg, var(--bg-grad-1), var(--bg-grad-2), #2980b9);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Particles */
+        #particles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            animation: float 10s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            gap: 20px;
+        }
+@media (max-width: 1024px) {
+            .app-container { grid-template-columns: 1fr; }
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 2px;}
+        
+        .header-controls button, .header-controls input {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+        
+        .header-controls input {
+            width: 250px;
+            font-weight: 400;
+        }
+
+        .panel {
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h2, h3 { margin-bottom: 15px; font-weight: 600; color: var(--primary); }
+
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; font-weight: 600;}
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.1);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* Bank Card Style */
+        .bank-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .bank-card::before {
+            content: '';
+            position: absolute; top: -50px; right: -50px;
+            width: 150px; height: 150px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        .card-chip {
+            width: 45px; height: 30px;
+            background: gold;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+        .card-balance-title { font-size: 0.9rem; opacity: 0.8; }
+        .card-balance { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; }
+        .card-details { display: flex; justify-content: space-between; font-size: 0.9rem; }
+
+        /* Progress Circle */
+.progress-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            flex-direction: column;
+        }
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 200px;
+            max-height: 200px;
+        }
+        .circle-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 3.8;
+        }
+        .circle {
+            fill: none;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            animation: progress 1s ease-out forwards;
+        }
+        .percentage {
+            fill: var(--text-main);
+            font-family: sans-serif;
+            font-size: 0.5em;
+            text-anchor: middle;
+            font-weight: bold;
+        }
+        
+        .streak-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 10px;
+            font-weight: 800;
+            color: #ff9f43;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+        }
+        .btn-main {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+        .btn-main:active { transform: scale(0.95); }
+        .btn-ai {
+            background: linear-gradient(45deg, #0984e3, #6c5ce7);
+            color: white;
+            margin-top: 10px;
+        }
+
+        /* Lists & Tables */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .ai-chat-box {
+            height: 250px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .msg { padding: 8px 12px; border-radius: 15px; max-width: 80%; }
+        .msg.user { background: var(--primary); color: white; align-self: flex-end; }
+        .msg.ai { background: var(--surface-hover); border: 1px solid var(--border); align-self: flex-start; }
+
+        .challenge-card {
+            background: rgba(0, 184, 148, 0.1);
+            border: 1px dashed var(--secondary);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<div id="particles"></div>
+
+    <div class="app-container">
+        <header style="grid-column: 1 / -1;">
+            <div class="logo">AuraCoin</div>
+            <div class="header-controls">
+                <input type="password" id="apiKeyInput" placeholder="Gemini API Key" data-i18n-placeholder="apiKeyPlaceholder">
+                <button id="langToggle">VI | EN</button>
+                <button id="themeToggle" data-i18n="themeBtn">🌙 Tối</button>
+            </div>
+        </header>
+
+        <aside class="left">
+            <div class="panel">
+                <h2 data-i18n="profileTitle">Hồ sơ cá nhân</h2>
+                <div class="input-group">
+                    <input type="text" id="userName" placeholder="Tên của bạn" data-i18n-placeholder="namePlaceholder" oninput="updateCardName()">
+                </div>
+                <div class="input-group">
+                    <label data-i18n="dobLabel">Ngày sinh</label>
+                    <input type="date" id="userDOB">
+                </div>
+            </div>
+
+            <div class="bank-card">
+                <div class="card-chip"></div>
+                <div class="card-balance-title" data-i18n="totalSaved">Tổng tiền đã tiết kiệm</div>
+                <div class="card-balance"><span id="displayTotal">0</span> đ</div>
+                <div class="card-details">
+                    <span id="displayCardName">AURA MEMBER</span>
+                    <span>AUR-001</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 data-i18n="leaderboardTitle">Bảng xếp hạng</h3>
+                <div id="leaderboardList">
+                    <div class="list-item"><span>1. Alex (Chuỗi 20 🔥)</span> <span>5,000,000 đ</span></div>
+                    <div class="list-item"><span>2. Maria (Chuỗi 15 🔥)</span> <span>3,500,000 đ</span></div>
+                    <div class="list-item"><span>3. You</span> <span id="lbYourMoney">0 đ</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 data-i18n="friendsTitle">Bạn bè & Quỹ</h3>
+                <div class="input-group">
+                    <input type="tel" id="friendPhone" placeholder="Thêm bạn (Số ĐT)" data-i18n-placeholder="friendPlaceholder">
+                    <button class="btn btn-ai" style="padding: 10px; font-size:1rem;" onclick="addFriend()" data-i18n="addBtn">Thêm</button>
+                </div>
+                <div id="friendList"></div>
+            </div>
+        </aside>
+
+        <main class="center">
+            <div class="panel">
+                <h2 data-i18n="goalSetting">Thiết lập mục tiêu</h2>
+                <div class="input-group">
+                    <label data-i18n="goalName">Tên mục tiêu</label>
+                    <input type="text" id="goalName" placeholder="Ví dụ: Mua Laptop, Du lịch..." oninput="updateGoalInfo()">
+                </div>
+<div class="input-group">
+                    <label data-i18n="goalAmount">Số tiền mục tiêu (đ)</label>
+                    <input type="number" id="goalAmount" placeholder="10000000" oninput="updateGoalInfo()">
+                </div>
+                <div class="input-group">
+                    <label data-i18n="goalDate">Ngày muốn đạt</label>
+                    <input type="date" id="goalDate" oninput="updateGoalInfo()">
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="progress-container">
+                    <svg viewBox="0 0 36 36" class="circular-chart" style="stroke: var(--primary);">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="progressCircle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="progressText">0%</text>
+                    </svg>
+                    <div class="streak-display" id="streakDisplay">Chuỗi: 0 ngày 🧊</div>
+                    <p style="margin-top: 10px; font-size: 0.9rem;" id="goalPrediction" data-i18n="predictionText">Dự đoán: Chưa có đủ dữ liệu.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 data-i18n="dailyAction">Hành động hôm nay</h2>
+                <div class="input-group">
+                    <label data-i18n="savedToday">Số tiền tiết kiệm hôm nay (đ)</label>
+                    <input type="number" id="savedToday" placeholder="0">
+                </div>
+                <div class="input-group">
+                    <label data-i18n="spentToday">Số tiền đã tiêu/hóa đơn (đ)</label>
+                    <input type="number" id="spentToday" placeholder="0">
+                </div>
+                <button class="btn btn-main" onclick="boHeo()" data-i18n="btnSave">BỎ HEO</button>
+            </div>
+        </main>
+
+        <aside class="right">
+            <div class="panel">
+                <h3 data-i18n="challengeTitle">Thử thách hàng ngày</h3>
+                <div class="challenge-card">
+                    <p data-i18n="challengeDesc">Tiết kiệm > 50,000đ hôm nay để nhận 1 quyền <strong>Hồi Chuỗi</strong>!</p>
+                    <p style="margin-top: 5px; font-size: 0.8rem;" id="freezeStatus">Quyền hồi chuỗi: <span id="freezeCount">0</span></p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 data-i18n="aiTitle">Trợ lý AI (Gemini)</h3>
+                <div class="input-group">
+                    <select id="aiMode">
+                        <option value="chat" data-i18n="aiModeChat">Chatbot Tư vấn</option>
+                        <option value="advice" data-i18n="aiModeAdvice">Lời khuyên cá nhân hóa</option>
+<option value="quiz" data-i18n="aiModeQuiz">Tạo Quiz tài chính</option>
+                        <option value="summary" data-i18n="aiModeSummary">Tóm tắt thói quen</option>
+                        <option value="buyornot" data-i18n="aiModeBuy">Nên mua hay không?</option>
+                    </select>
+                </div>
+                
+                <div class="ai-chat-box" id="aiChatBox">
+                    <div class="msg ai" data-i18n="aiGreeting">Xin chào! Nhập API Key ở trên cùng, sau đó gửi câu hỏi cho tôi.</div>
+                </div>
+
+                <div class="input-group" style="display: flex; gap: 5px; margin-bottom: 0;">
+                    <input type="text" id="aiInput" placeholder="Nhập tin nhắn/món đồ..." style="flex:1;">
+                    <button class="btn btn-ai" style="width: auto; margin-top:0;" onclick="askAI()">Gửi</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        /* --- Background Particles Logic --- */
+        const particlesContainer = document.getElementById('particles');
+        for(let i=0; i<30; i++){
+            let p = document.createElement('div');
+            p.classList.add('particle');
+            p.style.width = Math.random() * 10 + 5 + 'px';
+            p.style.height = p.style.width;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = Math.random() * 10 + 5 + 's';
+            p.style.animationDelay = Math.random() * 5 + 's';
+            particlesContainer.appendChild(p);
+        }
+
+        /* --- Audio Logic --- */
+        function playTingSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1046.50, ctx.currentTime); // C6 note
+                gain.gain.setValueAtTime(0.5, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.5);
+            } catch (e) { console.log("Audio not supported"); }
+        }
+
+        /* --- State Management --- */
+        let state = {
+            lang: 'en', // Default requested
+            theme: 'light',
+            totalSaved: 0,
+            totalSpent: 0,
+            goalAmount: 0,
+            goalName: '',
+            streak: 0,
+            freezes: 0,
+            lastSaveDate: null
+        };
+
+        /* --- i18n Dictionary --- */
+        const dict = {
+            en: {
+                apiKeyPlaceholder: "Gemini API Key",
+                themeBtn: "🌙 Dark",
+                profileTitle: "Personal Profile",
+                namePlaceholder: "Your Name",
+dobLabel: "Date of Birth",
+                totalSaved: "Total Savings",
+                leaderboardTitle: "Leaderboard",
+                friendsTitle: "Friends & Funds",
+                friendPlaceholder: "Add friend (Phone)",
+                addBtn: "Add",
+                goalSetting: "Goal Setting",
+                goalName: "Goal Name",
+                goalAmount: "Target Amount ($)",
+                goalDate: "Target Date",
+                predictionText: "Prediction: Need more data.",
+                dailyAction: "Daily Action",
+                savedToday: "Saved Today ($)",
+                spentToday: "Spent/Bills Today ($)",
+                btnSave: "SAVE PIGGY",
+                challengeTitle: "Daily Challenge",
+                challengeDesc: "Save > 50,000 today to earn 1 <strong>Streak Freeze</strong>!",
+                aiTitle: "AI Assistant (Gemini)",
+                aiModeChat: "Financial Chatbot",
+                aiModeAdvice: "Personalized Advice",
+                aiModeQuiz: "Generate Finance Quiz",
+                aiModeSummary: "Habit Summary",
+                aiModeBuy: "Should I buy this?",
+                aiGreeting: "Hello! Enter API Key at the top, then send me a message.",
+                streakText: "Streak: {n} days ",
+                predictionSuccess: "Target reached!",
+                predictionETA: "ETA: {d} days remaining.",
+                missingGoal: "Missing: {m}"
+            },
+            vi: {
+                apiKeyPlaceholder: "Gemini API Key",
+                themeBtn: "☀️ Sáng",
+                profileTitle: "Hồ sơ cá nhân",
+                namePlaceholder: "Tên của bạn",
+                dobLabel: "Ngày sinh",
+                totalSaved: "Tổng tiền đã tiết kiệm",
+                leaderboardTitle: "Bảng xếp hạng",
+                friendsTitle: "Bạn bè & Quỹ",
+                friendPlaceholder: "Thêm bạn (Số ĐT)",
+                addBtn: "Thêm",
+                goalSetting: "Thiết lập mục tiêu",
+                goalName: "Tên mục tiêu",
+                goalAmount: "Số tiền mục tiêu (đ)",
+                goalDate: "Ngày muốn đạt",
+                predictionText: "Dự đoán: Chưa có đủ dữ liệu.",
+                dailyAction: "Hành động hôm nay",
+                savedToday: "Số tiền tiết kiệm hôm nay (đ)",
+                spentToday: "Số tiền đã tiêu/hóa đơn (đ)",
+                btnSave: "BỎ HEO",
+                challengeTitle: "Thử thách hàng ngày",
+                challengeDesc: "Tiết kiệm > 50,000đ hôm nay để nhận 1 quyền <strong>Hồi Chuỗi</strong>!",
+                aiTitle: "Trợ lý AI (Gemini)",
+                aiModeChat: "Chatbot Tư vấn",
+                aiModeAdvice: "Lời khuyên cá nhân hóa",
+                aiModeQuiz: "Tạo Quiz tài chính",
+                aiModeSummary: "Tóm tắt thói quen",
+                aiModeBuy: "Nên mua hay không?",
+aiGreeting: "Xin chào! Nhập API Key ở trên cùng, sau đó gửi câu hỏi cho tôi.",
+                streakText: "Chuỗi: {n} ngày ",
+                predictionSuccess: "Đã đạt mục tiêu!",
+                predictionETA: "Dự kiến: còn {d} ngày.",
+                missingGoal: "Còn thiếu: {m}"
+            }
+        };
+
+        /* --- UI & Logic Functions --- */
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', state.theme);
+            document.getElementById('themeToggle').innerText = state.lang === 'en' 
+                ? (state.theme === 'light' ? "🌙 Dark" : "☀️ Light") 
+                : (state.theme === 'light' ? "🌙 Tối" : "☀️ Sáng");
+        }
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+        function toggleLang() {
+            state.lang = state.lang === 'en' ? 'vi' : 'en';
+            applyTranslations();
+            updateGoalInfo(); // Refresh dynamic text
+        }
+        document.getElementById('langToggle').addEventListener('click', toggleLang);
+
+        function applyTranslations() {
+            const currentDict = dict[state.lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (currentDict[key]) el.innerHTML = currentDict[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (currentDict[key]) el.placeholder = currentDict[key];
+            });
+            
+            // Sync theme button specifically
+            const themeBtn = document.getElementById('themeToggle');
+            themeBtn.innerText = state.lang === 'en' 
+                ? (state.theme === 'light' ? "🌙 Dark" : "☀️ Light") 
+                : (state.theme === 'light' ? "🌙 Tối" : "☀️ Sáng");
+        }
+
+        function updateCardName() {
+            const name = document.getElementById('userName').value;
+            document.getElementById('displayCardName').innerText = name.toUpperCase() || "AURA MEMBER";
+        }
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('en-US').format(amount);
+        }
+
+        function updateGoalInfo() {
+            state.goalAmount = parseFloat(document.getElementById('goalAmount').value) || 0;
+            const progressCircle = document.getElementById('progressCircle');
+            const progressText = document.getElementById('progressText');
+            const predText = document.getElementById('goalPrediction');
+            
+            let percentage = 0;
+            if (state.goalAmount > 0) {
+                percentage = (state.totalSaved / state.goalAmount) * 100;
+                if (percentage > 100) percentage = 100;
+            }
+progressCircle.setAttribute('stroke-dasharray', `${percentage}, 100`);
+            progressText.innerText = `${Math.floor(percentage)}%`;
+
+            // Display remaining and ETA logic
+            if (state.goalAmount > 0) {
+                let remaining = state.goalAmount - state.totalSaved;
+                if (remaining <= 0) {
+                    predText.innerText = dict[state.lang].predictionSuccess;
+                } else {
+                    let text = dict[state.lang].missingGoal.replace('{m}', formatMoney(remaining));
+                    // Simple prediction based on average daily save (mocking 1 day here as example)
+                    if(state.totalSaved > 0 && state.streak > 0) {
+                        let avg = state.totalSaved / state.streak;
+                        let daysLeft = Math.ceil(remaining / avg);
+                        text += ". " + dict[state.lang].predictionETA.replace('{d}', daysLeft);
+                    }
+                    predText.innerText = text;
+                }
+            } else {
+                predText.innerText = dict[state.lang].predictionText;
+            }
+            
+            document.getElementById('displayTotal').innerText = formatMoney(state.totalSaved);
+            document.getElementById('lbYourMoney').innerText = formatMoney(state.totalSaved);
+        }
+
+        function getStreakIcon() {
+            if (state.streak >= 15) return "🔥🔥🔥";
+            if (state.streak >= 10) return "🔥🔥";
+            if (state.streak >= 3) return "🔥";
+            return "🧊";
+        }
+
+        function boHeo() {
+            const saved = parseFloat(document.getElementById('savedToday').value) || 0;
+            const spent = parseFloat(document.getElementById('spentToday').value) || 0;
+            
+            if (saved === 0 && spent === 0) return;
+
+            const net = saved - spent;
+            state.totalSaved += net;
+            state.totalSpent += spent;
+            if (state.totalSaved < 0) state.totalSaved = 0;
+
+            // Daily Challenge (Save > 50k)
+            if (saved >= 50000) {
+                state.freezes++;
+                document.getElementById('freezeCount').innerText = state.freezes;
+            }
+
+            // Streak Logic (simplified for demo: clicking = 1 day)
+            // In real app, check Date objects
+            state.streak++;
+            
+            const streakStr = dict[state.lang].streakText.replace('{n}', state.streak);
+            document.getElementById('streakDisplay').innerText = streakStr + getStreakIcon();
+
+            updateGoalInfo();
+            playTingSound();
+
+            // Reset inputs
+            document.getElementById('savedToday').value = '';
+            document.getElementById('spentToday').value = '';
+        }
+
+        function addFriend() {
+            const phone = document.getElementById('friendPhone').value;
+            if(phone) {
+const list = document.getElementById('friendList');
+                list.innerHTML += `<div class="list-item"><span>User ${phone}</span> <span>Đã kết nối</span></div>`;
+                document.getElementById('friendPhone').value = '';
+                playTingSound();
+            }
+        }
+
+        /* --- API Integration: Google Gemini --- */
+        async function askAI() {
+            const apiKey = document.getElementById('apiKeyInput').value;
+            const inputField = document.getElementById('aiInput');
+            const chatBox = document.getElementById('aiChatBox');
+            const mode = document.getElementById('aiMode').value;
+            const userText = inputField.value;
+
+            if (!apiKey) {
+                alert(state.lang === 'en' ? "Please enter Gemini API Key first!" : "Vui lòng nhập Gemini API Key trước!");
+                return;
+            }
+
+            // Construct Prompt based on mode and app state
+            let systemPrompt = "";
+            let context = `Context: User total saved: ${state.totalSaved}, total spent: ${state.totalSpent}, goal amount: ${state.goalAmount}, current streak: ${state.streak} days. `;
+            
+            if (state.lang === 'vi') {
+                systemPrompt = "Bạn là trợ lý tài chính thân thiện. Trả lời bằng tiếng Việt ngắn gọn, tự nhiên.";
+                if(mode === 'chat') systemPrompt += " Trả lời câu hỏi: " + userText;
+                if(mode === 'advice') systemPrompt += " Đưa ra lời khuyên cá nhân hóa dựa trên dữ liệu tiết kiệm sau: " + context;
+                if(mode === 'quiz') systemPrompt += " Tạo 1 câu hỏi trắc nghiệm vui về quản lý tài chính.";
+                if(mode === 'summary') systemPrompt += " Tóm tắt thói quen chi tiêu và động viên người dùng dựa trên: " + context;
+                if(mode === 'buyornot') systemPrompt += " Phân tích ưu nhược điểm và khuyên có nên mua món đồ này không: " + userText + ". Dựa trên dữ liệu: " + context;
+            } else {
+                systemPrompt = "You are a friendly financial AI. Reply concisely in English.";
+                if(mode === 'chat') systemPrompt += " Answer this: " + userText;
+                if(mode === 'advice') systemPrompt += " Give personalized advice based on this data: " + context;
+                if(mode === 'quiz') systemPrompt += " Create 1 multiple choice quiz question about personal finance.";
+                if(mode === 'summary') systemPrompt += " Summarize financial habits and motivate the user based on: " + context;
+                if(mode === 'buyornot') systemPrompt += " Explain pros/cons and whether to buy this item: " + userText + ". Context: " + context;
+            }
+
+            // Append user msg to UI if text exists
+            if (userText) {
+                chatBox.innerHTML += `<div class="msg user">${userText}</div>`;
+                inputField.value = '';
+chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            // Show loading
+            const loadingId = 'load-' + Date.now();
+            chatBox.innerHTML += `<div class="msg ai" id="${loadingId}">...</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: systemPrompt }] }]
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById(loadingId).remove();
+                
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    const aiReply = data.candidates[0].content.parts[0].text;
+                    // basic formatting for markdown bold
+                    const formattedReply = aiReply.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    chatBox.innerHTML += `<div class="msg ai">${formattedReply}</div>`;
+                } else {
+                    chatBox.innerHTML += `<div class="msg ai" style="color:var(--danger);">Error/Lỗi: ${data.error.message}</div>`;
+                }
+            } catch (err) {
+                document.getElementById(loadingId).remove();
+                chatBox.innerHTML += `<div class="msg ai" style="color:var(--danger);">Network Error / Sai API Key.</div>`;
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Initialize App
+        applyTranslations();
+        updateGoalInfo();
+    </script>
+</body>
+</html>
